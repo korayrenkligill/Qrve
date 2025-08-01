@@ -1,0 +1,6 @@
+@Qrve.Api_HostAddress = http://localhost:5052
+
+GET {{Qrve.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
