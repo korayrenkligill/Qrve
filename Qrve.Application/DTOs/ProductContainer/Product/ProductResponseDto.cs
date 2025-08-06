@@ -9,6 +9,7 @@ public class ProductResponseDto
     public string Id { get; set; } = default!;
     public string BusinessId { get; set; } = default!;
     public string CategoryId { get; set; } = default!;
+    public string CategoryName { get; set; } = default!;
     public string Name { get; set; } = default!;
     public string? Description { get; set; }
     public decimal Price { get; set; } = 0;

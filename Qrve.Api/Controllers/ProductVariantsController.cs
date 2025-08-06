@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Qrve.Application.DTOs.ProductContainer.ProductOptions;
 using Qrve.Application.DTOs.ProductContainer.ProductVariants;
 using Qrve.Application.Interfaces.Services.ProductContainer.Product;
+using Qrve.Application.Wrappers;
 
 namespace Qrve.Api.Controllers
 {
@@ -22,6 +23,7 @@ namespace Qrve.Api.Controllers
 
         [HttpGet("by-product-id/{id}")]
         [AllowAnonymous]
+        [ProducesResponseType(typeof(Response<List<ProductVariantsResponseDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> ByProduct(string id)
         {
             var result = await _ps.GetProductVariantsByProductId(id);
@@ -32,6 +34,7 @@ namespace Qrve.Api.Controllers
 
         [HttpPost("add")]
         [Authorize]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         public async Task<IActionResult> Add(CreateProductVariantsDto dto)
         {
             var result = await _ps.AddProductVariants(dto);
@@ -42,6 +45,7 @@ namespace Qrve.Api.Controllers
 
         [HttpPatch("update")]
         [Authorize]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         public async Task<IActionResult> Update(UpdateProductVariantsDto dto)
         {
             var result = await _ps.UpdateProductVariants(dto);
@@ -52,6 +56,7 @@ namespace Qrve.Api.Controllers
 
         [HttpDelete("delete")]
         [Authorize]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         public async Task<IActionResult> Delete(string id)
         {
             var result = await _ps.DeleteProductVariants(id);

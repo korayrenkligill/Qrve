@@ -1,7 +1,11 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Azure.Core;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Qrve.Application.DTOs.BusinessContainer.BusinessUser;
 using Qrve.Application.DTOs.UserContainer.Auth;
+using Qrve.Application.DTOs.UserContainer.User;
 using Qrve.Application.Interfaces.Services.UserContainer.User;
+using Qrve.Application.Wrappers;
 
 namespace Qrve.Api.Controllers;
 
@@ -19,6 +23,7 @@ public class AuthController : ControllerBase
 
     [HttpPost("register")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<TokenResponseDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Register([FromBody] RegisterDto dto)
     {
         var result = await _userService.RegisterAsync(dto);
@@ -29,6 +34,7 @@ public class AuthController : ControllerBase
 
     [HttpPost("login")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof (Response<TokenResponseDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Login([FromBody] LoginDto dto)
     {
         var result = await _userService.LoginAsync(dto);
@@ -39,6 +45,7 @@ public class AuthController : ControllerBase
 
     [HttpGet("users")]
     [Authorize]
+    [ProducesResponseType(typeof(Response<List<ProfileDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAllUsers()
     {
         var result = await _userService.GetAllUsersAsync();
@@ -49,6 +56,7 @@ public class AuthController : ControllerBase
 
     [HttpPut("change-password")]
     [Authorize]
+    [ProducesResponseType(typeof(Response<bool>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto)
     {
         var result = await _userService.ChangePasswordAsync(dto);
@@ -59,6 +67,7 @@ public class AuthController : ControllerBase
 
     [HttpPost("forgot-password")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<bool>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
     {
         var result = await _userService.ForgotPasswordAsync(dto);
@@ -69,6 +78,7 @@ public class AuthController : ControllerBase
 
     [HttpPost("reset-password")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<bool>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
     {
         var result = await _userService.ResetPasswordAsync(dto);
@@ -76,4 +86,13 @@ public class AuthController : ControllerBase
             return StatusCode(result.StatusCode, result);
         return Ok(result);
     }
+
+    [HttpPost("refresh-token")]
+    [ProducesResponseType(typeof (Response<TokenResponseDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenDto dto)
+    {
+        var result = await _userService.RefreshTokenAsync(dto);
+        return StatusCode(result.StatusCode, result);
+    }
+
 }

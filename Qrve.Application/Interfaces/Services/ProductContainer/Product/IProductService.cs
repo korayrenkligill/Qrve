@@ -10,6 +10,7 @@ public interface IProductService
 {
     Task<Response<List<ProductResponseDto>>> GetAllProducts();
     Task<Response<ProductResponseDto>> GetProduct(string id);
+    Task<Response<List<ProductResponseDto>>> GetByBusinessId(string id);
     Task<Response> CreateProduct(CreateProductDto dto);
     Task<Response> UpdateProduct(UpdateProductDto dto);
     Task<Response> DeleteProduct(string id);
@@ -18,6 +19,7 @@ public interface IProductService
     Task<Response> UpdateProductContent(UpdateProductContentDto dto);
     Task<Response> DeleteProductContent(string id);
     Task<Response<List<ProductContentResponseDto>>> GetProductContentByProductId(string id);
+    Task<Response<List<ProductLikeCompactDto>>> LikeOrDisslikeByBusinessId(string businessId);
     Task<Response> LikeOrDisslikeProject(CreateProductLikesDto dto);
     Task<Response> DeleteLikeOrDisslikeProject(string id);
     Task<Response> AddProductOption(CreateProductOptionsDto dto);

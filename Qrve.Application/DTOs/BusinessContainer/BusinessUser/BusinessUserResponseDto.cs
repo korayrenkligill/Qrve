@@ -1,4 +1,5 @@
-﻿using Qrve.Domain.Enums.BusinessUsers;
+﻿using Qrve.Domain.Enums.Businesses;
+using Qrve.Domain.Enums.BusinessUsers;
 
 namespace Qrve.Application.DTOs.BusinessContainer.BusinessUser;
 public class BusinessUserResponseDto
@@ -20,4 +21,7 @@ public class BusinessHolderDto
     public string Id { get; set; } = default!;
     public string Name { get; set; } = default!;
     public string Slug { get; set; } = default!;
+    public string? LogoUrl { get; set; }
+    public BusinessType Type { get; set; }
+
 }

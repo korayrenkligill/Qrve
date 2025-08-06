@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Qrve.Application.DTOs.UserContainer.User;
 using Qrve.Application.Interfaces.Services.UserContainer.User;
+using Qrve.Application.Wrappers;
 
 namespace Qrve.Api.Controllers;
 
@@ -21,6 +22,7 @@ public class UserController : ControllerBase
 
     [HttpGet("profile")]
     [Authorize]
+    [ProducesResponseType(typeof(Response<ProfileDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Profile()
     {
         var result = await _userService.GetProfileAsync();
@@ -31,9 +33,20 @@ public class UserController : ControllerBase
 
     [HttpPatch("update-profile")]
     [Authorize]
+    [ProducesResponseType(typeof(Response<bool>), StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileDto dto)
     {
         var result = await _userService.UpdateProfileAsync(dto);
+        if (!result.IsSuccess)
+            return StatusCode(result.StatusCode, result);
+        return Ok(result);
+    }
+
+    [HttpGet("get-by-email")]
+    [ProducesResponseType(typeof(Response<ProfileDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetByEmail([FromQuery] string email)
+    {
+        var result = await _userService.GetByEmail(email);
         if (!result.IsSuccess)
             return StatusCode(result.StatusCode, result);
         return Ok(result);

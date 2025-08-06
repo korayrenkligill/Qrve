@@ -7,6 +7,7 @@ using Qrve.Application.Wrappers;
 using Qrve.Domain.Enums.BusinessUsers;
 using Qrve.Domain.Model;
 using Qrve.Domain.Model.BusinessContainer;
+using Qrve.Domain.Model.UserContainer;
 
 namespace Qrve.Infrastructure.Services.BusinessContainer.BusinessUser
 {
@@ -16,7 +17,7 @@ namespace Qrve.Infrastructure.Services.BusinessContainer.BusinessUser
         private readonly IBusinessUsersRepository _bur;
         private readonly IBusinessesRepository _bu;
         private readonly IActiveUser _activeUser;
-        public BusinessUsersService(IUnitOfWork uow, IBusinessUsersRepository bur,IBusinessesRepository bu, IActiveUser activeUser)
+        public BusinessUsersService(IUnitOfWork uow, IBusinessUsersRepository bur, IBusinessesRepository bu, IActiveUser activeUser)
         {
             _uow = uow;
             _bur = bur;
@@ -42,7 +43,10 @@ namespace Qrve.Infrastructure.Services.BusinessContainer.BusinessUser
                 {
                     Id = x.Business.Id,
                     Name = x.Business.Name,
-                    Slug = x.Business.Slug
+                    Slug = x.Business.Slug,
+                    LogoUrl = x.Business.LogoUrl,
+                    Type = x.Business.Type
+
                 }
             }).ToList();
 
@@ -68,7 +72,9 @@ namespace Qrve.Infrastructure.Services.BusinessContainer.BusinessUser
                 {
                     Id = businesses.Business.Id,
                     Name = businesses.Business.Name,
-                    Slug = businesses.Business.Slug
+                    Slug = businesses.Business.Slug,
+                    LogoUrl = businesses.Business.LogoUrl,
+                    Type = businesses.Business.Type
                 }
             };
 
@@ -121,7 +127,7 @@ namespace Qrve.Infrastructure.Services.BusinessContainer.BusinessUser
             if (exists == null)
                 return Response.Fail("Bu kullanıcı işletmede kayıtlı değil.");
 
-            if(dto.Role.HasValue)
+            if (dto.Role.HasValue)
                 exists.Role = dto.Role.Value;
 
             await _bur.UpdateAsync(exists);
@@ -168,7 +174,9 @@ namespace Qrve.Infrastructure.Services.BusinessContainer.BusinessUser
                 {
                     Id = x.Business.Id,
                     Name = x.Business.Name,
-                    Slug = x.Business.Slug
+                    Slug = x.Business.Slug,
+                    LogoUrl = x.Business.LogoUrl,
+                    Type = x.Business.Type
                 }
             }).ToList();
 
@@ -192,11 +200,66 @@ namespace Qrve.Infrastructure.Services.BusinessContainer.BusinessUser
                 {
                     Id = x.Business.Id,
                     Name = x.Business.Name,
-                    Slug = x.Business.Slug
+                    Slug = x.Business.Slug,
+                    LogoUrl = x.Business.LogoUrl,
+                    Type = x.Business.Type
                 }
             }).ToList();
 
             return Response<List<BusinessUserResponseDto>>.Success(responseList, "Kullanıcının çalıştığı yerler başarıyla listelendi");
+        }
+
+        public async Task<Response<List<DetailedBusinessListDto>>> GetActiveUserDetailedBusiness()
+        {
+            var userId = _activeUser.UserId;
+            if(userId == null) 
+                return Response<List<DetailedBusinessListDto>>.Fail("Aktif kullanıcı bulunamadı.");
+
+            var businesses = await _bur.GetByUserIdAsync(userId);
+
+            var responseList = businesses.Select(x => new DetailedBusinessListDto
+            {
+                Id = x.Business.Id,
+                Name = x.Business.Name,
+                Description = x.Business.Description,
+                Slug = x.Business.Slug,
+                LogoUrl = x.Business.LogoUrl,
+                Type = x.Business.Type,
+                CreatedDate = x.Business.CreatedDate,
+                Role = x.Role
+            }).ToList();
+
+            return Response<List<DetailedBusinessListDto>>.Success(responseList, "Kullanıcının çalıştığı yerler başarıyla listelendi");
+        }
+
+        public async Task<Response<BusinessUserResponseDto>> GetActiveUserBusiness(string businessId)
+        {
+            var userId = _activeUser.UserId;
+            if (userId == null)
+                return Response<BusinessUserResponseDto>.Fail("Aktif kullanıcı bulunamadı.");
+            var businessUser = await _bur.GetByBusinessIdAndUserIdAsync(businessId, userId);
+            if (businessUser == null)
+                return Response<BusinessUserResponseDto>.Fail("Kullanıcının çalıştığı işletme bulunamadı.");
+            var response = new BusinessUserResponseDto
+            {
+                Id = businessUser.Id,
+                Role = businessUser.Role,
+                CreatedDate = businessUser.CreatedDate,
+                User = new UserHolderDto
+                {
+                    Id = businessUser.User.Id,
+                    FullName = businessUser.User.FullName
+                },
+                Business = new BusinessHolderDto
+                {
+                    Id = businessUser.Business.Id,
+                    Name = businessUser.Business.Name,
+                    Slug = businessUser.Business.Slug,
+                    LogoUrl = businessUser.Business.LogoUrl,
+                    Type = businessUser.Business.Type
+                }
+            };
+            return Response<BusinessUserResponseDto>.Success(response, "Kullanıcının çalıştığı işletme başarıyla listelendi");
         }
     }
 }

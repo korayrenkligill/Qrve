@@ -12,4 +12,6 @@ public interface IBusinessUserService
     Task<Response> DeleteBusinessUser(string id);
     Task<Response<List<BusinessUserResponseDto>>> GetByBusinessId(string id);
     Task<Response<List<BusinessUserResponseDto>>> GetByUserId(string id);
+    Task<Response<List<DetailedBusinessListDto>>> GetActiveUserDetailedBusiness();
+    Task<Response<BusinessUserResponseDto>> GetActiveUserBusiness(string businessId);
 }

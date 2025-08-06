@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Qrve.Application.DTOs.ProductContainer.Category;
 using Qrve.Application.Interfaces.Services.ProductContainer.Category;
+using Qrve.Application.Wrappers;
 
 namespace Qrve.Api.Controllers;
 
@@ -19,6 +20,7 @@ public class CategoryController : ControllerBase
 
     [HttpGet("all")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<List<CategoryResponseWithoutProductsDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> All()
     {
         var result = await _cs.GetAll();
@@ -29,6 +31,7 @@ public class CategoryController : ControllerBase
 
     [HttpGet("{id}")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<CategoryResponseWithoutProductsDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetById(string id)
     {
         var result = await _cs.GetById(id);
@@ -39,6 +42,7 @@ public class CategoryController : ControllerBase
 
     [HttpPost("create")]
     [Authorize]
+    [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
     public async Task<IActionResult> Create([FromBody] CreateCategoryDto dto)
     {
         var result = await _cs.Create(dto);
@@ -49,6 +53,7 @@ public class CategoryController : ControllerBase
 
     [HttpPatch("update")]
     [Authorize]
+    [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
     public async Task<IActionResult> Update([FromBody] UpdateCategoryDto dto)
     {
         var result = await _cs.Update(dto);
@@ -59,6 +64,7 @@ public class CategoryController : ControllerBase
 
     [HttpDelete("delete")]
     [Authorize]
+    [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
     public async Task<IActionResult> Delete([FromQuery] string categoryId)
     {
         var result = await _cs.Delete(categoryId);
@@ -69,6 +75,7 @@ public class CategoryController : ControllerBase
 
     [HttpGet("by-businessId")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<List<CategoryResponseWithoutProductsDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetByBusinessId([FromQuery] string businessId)
     {
         var result = await _cs.GetByBusinessId(businessId);

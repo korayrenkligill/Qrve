@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Caching.Memory;
+using Microsoft.IdentityModel.Tokens;
 using Qrve.Application.DTOs.UserContainer.Auth;
 using Qrve.Application.DTOs.UserContainer.User;
 using Qrve.Application.Interfaces.Common;
@@ -6,7 +7,6 @@ using Qrve.Application.Interfaces.Repositories.UserContainer.User;
 using Qrve.Application.Interfaces.Services.UserContainer.Auth;
 using Qrve.Application.Interfaces.Services.UserContainer.User;
 using Qrve.Application.Wrappers;
-using Qrve.Domain.Model;
 using Qrve.Domain.Model.UserContainer;
 
 namespace Qrve.Infrastructure.Services.UserContainer.User;
@@ -53,7 +53,7 @@ public class UserService : IUserService
         await _unitOfWork.SaveChangesAsync();
 
         var token = _tokenService.GenerateToken(newUser);
-        return Response<TokenResponseDto>.Success(token,"Kayıt başarılı");
+        return Response<TokenResponseDto>.Success(token, "Kayıt başarılı");
     }
 
     public async Task<Response<TokenResponseDto>> LoginAsync(LoginDto dto)
@@ -63,7 +63,7 @@ public class UserService : IUserService
             return Response<TokenResponseDto>.Fail("Email veya şifre yanlış", 401);
 
         var token = _tokenService.GenerateToken(user);
-        return Response<TokenResponseDto>.Success(token,"Giriş başarılı");
+        return Response<TokenResponseDto>.Success(token, "Giriş başarılı");
     }
 
     public async Task<Response<List<ProfileDto>>> GetAllUsersAsync()
@@ -77,7 +77,7 @@ public class UserService : IUserService
             CreatedDate = u.CreatedDate,
         }).ToList();
 
-        return Response<List<ProfileDto>>.Success(Response,"Profiller başarıyla listelendi");
+        return Response<List<ProfileDto>>.Success(Response, "Profiller başarıyla listelendi");
     }
 
     public async Task<Response<bool>> ChangePasswordAsync(ChangePasswordDto dto)
@@ -99,7 +99,7 @@ public class UserService : IUserService
         await _userRepository.UpdateAsync(currentUser);
         await _unitOfWork.SaveChangesAsync();
 
-        return Response<bool>.Success(true,"Şifre başarıyla güncellendi");
+        return Response<bool>.Success(true, "Şifre başarıyla güncellendi");
     }
 
     public async Task<Response<bool>> ForgotPasswordAsync(ForgotPasswordDto dto)
@@ -119,7 +119,7 @@ public class UserService : IUserService
         if (!mailResult)
             return Response<bool>.Fail("Mail gönderilemedi");
 
-        return Response<bool>.Success(true,"Mail gönderildi");
+        return Response<bool>.Success(true, "Mail gönderildi");
     }
 
     public async Task<Response<bool>> ResetPasswordAsync(ResetPasswordDto dto)
@@ -140,7 +140,7 @@ public class UserService : IUserService
 
         _memoryCache.Remove($"otp_{dto.Email}");
 
-        return Response<bool>.Success(true,"Şifre değiştirildi");
+        return Response<bool>.Success(true, "Şifre değiştirildi");
     }
 
     public async Task<Response<ProfileDto>> GetProfileAsync()
@@ -157,7 +157,7 @@ public class UserService : IUserService
             Email = currentUser.Email,
             CreatedDate = currentUser.CreatedDate,
         };
-        return Response<ProfileDto>.Success(user,"Al sana profil");  
+        return Response<ProfileDto>.Success(user, "Al sana profil");
     }
     public async Task<Response<bool>> UpdateProfileAsync(UpdateProfileDto dto)
     {
@@ -190,5 +190,49 @@ public class UserService : IUserService
         };
 
         return Response<ProfileDto>.Success(Response, "Profiller başarıyla listelendi");
+    }
+
+    public async Task<Response<TokenResponseDto>> RefreshTokenAsync(RefreshTokenDto dto)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(dto.RefreshToken))
+                return Response<TokenResponseDto>.Fail("Refresh token boş olamaz!");
+
+            if (!_tokenService.IsRefreshToken(dto.RefreshToken))
+                return Response<TokenResponseDto>.Fail("Geçersiz token!");
+
+            var userId = _tokenService.GetUserIdFromToken(dto.RefreshToken);
+            if (string.IsNullOrEmpty(userId))
+                return Response<TokenResponseDto>.Fail("Kullanıcı bulunamadı!");
+
+            var user = await _userRepository.GetByIdAsync(userId);
+            if (user == null)
+                return Response<TokenResponseDto>.Fail("Kullanıcı bulunamadı!");
+
+            var newTokens = _tokenService.GenerateToken(user);
+
+            return Response<TokenResponseDto>.Success(newTokens, "Yeni tokenler üretildi");
+        }
+        catch
+        {
+            return Response<TokenResponseDto>.Fail("Bir sorun ile karşılaşıldı!");
+        }
+    }
+
+    public async Task<Response<ProfileDto>> GetByEmail(string email)
+    {
+        var user = await _userRepository.GetByEmailAsync(email);
+        if (user == null)
+            return Response<ProfileDto>.Fail("Kullanıcı bulunamadı!", 404);
+
+        var response = new ProfileDto
+        {
+            Id = user.Id,
+            FullName = user.FullName,
+            Email = user.Email,
+            CreatedDate = user.CreatedDate,
+        };
+        return Response<ProfileDto>.Success(response, "Kullanıcı bulundu");
     }
 }

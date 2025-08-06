@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Qrve.Application.DTOs.BusinessContainer.BusinessUser;
 using Qrve.Application.Interfaces.Services.BusinessContainer.BusinessUser;
+using Qrve.Application.Wrappers;
 
 namespace Qrve.Api.Controllers;
 
@@ -19,6 +20,7 @@ public class BusinessUserController : ControllerBase
 
     [HttpGet("all")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<List<BusinessUserResponseDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> All()
     {
         var result = await _bus.GetAllBusinessUsers();
@@ -29,6 +31,7 @@ public class BusinessUserController : ControllerBase
 
     [HttpGet("{id}")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<BusinessUserResponseDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetById(string id)
     {
         var result = await _bus.GetBusinessUser(id);
@@ -39,6 +42,7 @@ public class BusinessUserController : ControllerBase
 
     [HttpPost("create")]
     [Authorize]
+    [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
     public async Task<IActionResult> Create([FromBody] CreateBusinessUserDto dto)
     {
         var result = await _bus.CreateBusinessUser(dto);
@@ -49,6 +53,7 @@ public class BusinessUserController : ControllerBase
 
     [HttpPatch("update")]
     [Authorize]
+    [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
     public async Task<IActionResult> Update([FromBody] UpdateBusinessUserDto dto)
     {
         var result = await _bus.UpdateBusinessUser(dto);
@@ -59,6 +64,7 @@ public class BusinessUserController : ControllerBase
 
     [HttpDelete("delete")]
     [Authorize]
+    [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
     public async Task<IActionResult> Delete([FromQuery] string businessUserId)
     {
         var result = await _bus.DeleteBusinessUser(businessUserId);
@@ -69,6 +75,7 @@ public class BusinessUserController : ControllerBase
 
     [HttpGet("by-businessId")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<List<BusinessUserResponseDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetByBusinessId([FromQuery] string businessId)
     {
         var result = await _bus.GetByBusinessId(businessId);
@@ -79,9 +86,32 @@ public class BusinessUserController : ControllerBase
 
     [HttpGet("by-userId")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<List<BusinessUserResponseDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetByUserId([FromQuery] string userId)
     {
         var result = await _bus.GetByUserId(userId);
+        if (!result.IsSuccess)
+            return StatusCode(result.StatusCode, result);
+        return Ok(result);
+    }
+
+    [HttpGet("active-user-businesses")]
+    [Authorize]
+    [ProducesResponseType(typeof(Response<List<DetailedBusinessListDto>>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetActiveUserBusinesses()
+    {
+        var result = await _bus.GetActiveUserDetailedBusiness();
+        if (!result.IsSuccess)
+            return StatusCode(result.StatusCode, result);
+        return Ok(result);
+    }
+
+    [HttpGet("active-user-business")]
+    [Authorize]
+    [ProducesResponseType(typeof(Response<DetailedBusinessListDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetActiveUserBusiness([FromQuery] string businessId)
+    {
+        var result = await _bus.GetActiveUserBusiness(businessId);
         if (!result.IsSuccess)
             return StatusCode(result.StatusCode, result);
         return Ok(result);

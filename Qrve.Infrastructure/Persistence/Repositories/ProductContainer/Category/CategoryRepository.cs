@@ -27,7 +27,7 @@ public class CategoryRepository : RepositoryBase<Categories>, ICategoryRepositor
 
     public async Task<List<Categories>> GetByBusinessIdAsync(string businessId)
     {
-        return await _context.Categories.Where(b => b.BusinessId == businessId).Include(b => b.Business).ToListAsync();
+        return await _context.Categories.Where(b => b.BusinessId == businessId).Include(b => b.Business).Include(b => b.Products).ToListAsync();
     }
 
 }

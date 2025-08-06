@@ -7,7 +7,10 @@ namespace Qrve.Application.Interfaces.Services.UserContainer.Auth
     public interface ITokenService
     {
         TokenResponseDto GenerateToken(Users user);
-        string CreateRefreshToken();
+        (string Token, DateTime ExpireDate) GenerateAccessToken(Users user);
+        (string Token, DateTime ExpireDate) GenerateRefreshToken(Users user);
         ClaimsPrincipal? DecodeToken(string token);
+        bool IsRefreshToken(string token);
+        string? GetUserIdFromToken(string token);
     }
 }

@@ -54,6 +54,7 @@ public class ProductService : IProductService
             Id = x.Id,
             BusinessId = x.BusinessId,
             CategoryId = x.CategoryId,
+            CategoryName = x.Category.Name,
             Name = x.Name,
             Description = x.Description,
             Price = x.Price,
@@ -105,6 +106,7 @@ public class ProductService : IProductService
             Id = product.Id,
             BusinessId = product.BusinessId,
             CategoryId = product.CategoryId,
+            CategoryName = product.Category.Name,
             Name = product.Name,
             Description = product.Description,
             Price = product.Price,
@@ -136,6 +138,56 @@ public class ProductService : IProductService
         };
 
         return Response<ProductResponseDto>.Success(response, "Ürün başarıyla listelendi");
+    }
+    public async Task<Response<List<ProductResponseDto>>> GetByBusinessId(string id)
+    {
+        var products = await _pr.GetByBusinessId(id);
+
+        var responseList = products.Select(x => new ProductResponseDto
+        {
+            Id = x.Id,
+            BusinessId = x.BusinessId,
+            CategoryId = x.CategoryId,
+            CategoryName = x.Category.Name,
+            Name = x.Name,
+            Description = x.Description,
+            Price = x.Price,
+            ImageUrl = x.ImageUrl,
+            IsActive = x.IsActive,
+            Order = x.Order,
+            CreatedDate = x.CreatedDate,
+            Contents = x.Contents.Select(pc => new ProductContentResponseDto
+            {
+                Id = pc.Id,
+                Name = pc.Name,
+                IsAllergen = pc.IsAllergen,
+                CreatedDate = pc.CreatedDate,
+            }).ToList(),
+            Likes = x.Likes.Select(pl => new ProductLikesResponseDto
+            {
+                Id = pl.Id,
+                FullName = pl.User.FullName,
+                IsLiked = pl.IsLiked,
+                CreatedDate = pl.CreatedDate,
+            }).ToList(),
+            Options = x.Options.Select(po => new ProductOptionsResponseDto
+            {
+                Id = po.Id,
+                OptionName = po.OptionName,
+                ExtraPrice = po.ExtraPrice,
+                IsRequired = po.IsRequired,
+                CreatedDate = po.CreatedDate,
+            }).ToList(),
+            Variants = x.Variants.Select(pv => new ProductVariantsResponseDto
+            {
+                Id = pv.Id,
+                Name = pv.Name,
+                AdditionalPrice = pv.AdditionalPrice,
+                CreatedDate = pv.CreatedDate,
+            }).ToList()
+        }).ToList();
+
+        return Response<List<ProductResponseDto>>.Success(responseList, "Ürünler başarıyla listelendi");
     }
 
     public async Task<Response> CreateProduct(CreateProductDto dto)
@@ -364,6 +416,28 @@ public class ProductService : IProductService
         await _prl.AddAsync(productContent);
         await _uow.SaveChangesAsync();
         return Response.Success("Ürün tepkisi eklendi");
+    }
+    public async Task<Response<List<ProductLikeCompactDto>>> LikeOrDisslikeByBusinessId(string businessId)
+    {
+        var userId = _activeUser.UserId;
+        
+        var business = await _bu.GetByIdAsync(businessId);
+        if (business == null)
+            return Response<List<ProductLikeCompactDto>>.Fail("İşletme bulunamadı.");
+
+        var likes = await _prl.GetByBusinessId(businessId);
+
+        var likesDto = likes.Select(like => new ProductLikeCompactDto
+        {
+            ProductId = like.ProductId,
+            ProductName = like.ProductName,
+            UserId = like.UserId,
+            UserFullName = like.UserFullName,
+            IsLiked = like.IsLiked,
+            CreatedDate = like.CreatedDate
+        }).ToList();
+
+        return Response<List<ProductLikeCompactDto>>.Success(likesDto, "Ürün tepkileri getirildi");
     }
     public async Task<Response> DeleteLikeOrDisslikeProject(string id)
     {

@@ -15,7 +15,6 @@ public class ProductContentsRepository : RepositoryBase<ProductContents>, IProdu
     public async Task<IEnumerable<ProductContents>> GetByProductId(string productId)
     {
         return await _context.ProductContents
-                            .AsQueryable()
                             .Where(p => p.ProductId == productId)
                             .ToListAsync();
 

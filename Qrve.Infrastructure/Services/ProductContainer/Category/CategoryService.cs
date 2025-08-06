@@ -27,97 +27,58 @@ public class CategoryService : ICategoryService
         _activeUser = activeUser;
     }
 
-    public async Task<Response<List<CategoryResponseDto>>> GetAll()
+    public async Task<Response<List<CategoryResponseWithoutProductsDto>>> GetAll()
     {
         var categories = await _cr.GetAllAsync();
 
 
-        var responseList = categories.Select(x => new CategoryResponseDto
+        var responseList = categories.Select(x => new CategoryResponseWithoutProductsDto
         {
             Id = x.Id,
             BusinessId = x.BusinessId,
             Name = x.Name,
             Order = x.Order,
             CreatedDate = x.CreatedDate,
-
-            Products = x.Products.Select(p => new ProductResponseDto
-            {
-                Id = p.Id,
-                BusinessId = p.BusinessId,
-                CategoryId = p.CategoryId,
-                Name = p.Name,
-                Description = p.Description,
-                Price = p.Price,
-                ImageUrl = p.ImageUrl,
-                IsActive = p.IsActive,
-                Order = p.Order,
-                CreatedDate = p.CreatedDate,
-            }).ToList()
+            ProductCount = x.Products.Count(),
         }).ToList();
 
-        return Response<List<CategoryResponseDto>>.Success(responseList, "Kategoriler başarıyla listelendi");
+        return Response<List<CategoryResponseWithoutProductsDto>>.Success(responseList, "Kategoriler başarıyla listelendi");
     }
-    public async Task<Response<List<CategoryResponseDto>>> GetByBusinessId(string businessId)
+    public async Task<Response<List<CategoryResponseWithoutProductsDto>>> GetByBusinessId(string businessId)
     {
         var categories = await _cr.GetByBusinessIdAsync(businessId);
 
 
-        var responseList = categories.Select(x => new CategoryResponseDto
+        var responseList = categories.Select(x => new CategoryResponseWithoutProductsDto
         {
             Id = x.Id,
             BusinessId = x.BusinessId,
             Name = x.Name,
             Order = x.Order,
             CreatedDate = x.CreatedDate,
-
-            Products = x.Products.Select(p => new ProductResponseDto
-            {
-                Id = p.Id,
-                BusinessId = p.BusinessId,
-                CategoryId = p.CategoryId,
-                Name = p.Name,
-                Description = p.Description,
-                Price = p.Price,
-                ImageUrl = p.ImageUrl,
-                IsActive = p.IsActive,
-                Order = p.Order,
-                CreatedDate = p.CreatedDate,
-            }).ToList()
+            ProductCount = x.Products.Count(),
         }).ToList();
 
-        return Response<List<CategoryResponseDto>>.Success(responseList, "Kategoriler başarıyla listelendi");
+        return Response<List<CategoryResponseWithoutProductsDto>>.Success(responseList, "Kategoriler başarıyla listelendi");
     }
-    public async Task<Response<CategoryResponseDto>> GetById(string id)
+    public async Task<Response<CategoryResponseWithoutProductsDto>> GetById(string id)
     {
         var category = await _cr.GetByIdAsync(id);
         if (category == null)
-            return Response<CategoryResponseDto>.Fail("Kategori bulunamadı!",404);
+            return Response<CategoryResponseWithoutProductsDto>.Fail("Kategori bulunamadı!",404);
 
 
-        var response = new CategoryResponseDto
+        var response = new CategoryResponseWithoutProductsDto
         {
             Id = category.Id,
             BusinessId = category.BusinessId,
             Name = category.Name,
             Order = category.Order,
             CreatedDate = category.CreatedDate,
-
-            Products = category.Products.Select(p => new ProductResponseDto
-            {
-                Id = p.Id,
-                BusinessId = p.BusinessId,
-                CategoryId = p.CategoryId,
-                Name = p.Name,
-                Description = p.Description,
-                Price = p.Price,
-                ImageUrl = p.ImageUrl,
-                IsActive = p.IsActive,
-                Order = p.Order,
-                CreatedDate= p.CreatedDate,
-            }).ToList()
+            ProductCount = category.Products.Count(),
         };
 
-        return Response<CategoryResponseDto>.Success(response, "Kategoriler başarıyla listelendi");
+        return Response<CategoryResponseWithoutProductsDto>.Success(response, "Kategoriler başarıyla listelendi");
     }
     public async Task<Response> Create(CreateCategoryDto dto)
     {

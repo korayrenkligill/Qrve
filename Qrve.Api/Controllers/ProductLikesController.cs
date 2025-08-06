@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Qrve.Application.DTOs.ProductContainer.ProductLikes;
 using Qrve.Application.Interfaces.Services.ProductContainer.Product;
+using Qrve.Application.Wrappers;
 
 namespace Qrve.Api.Controllers;
 
@@ -19,6 +20,7 @@ public class ProductLikesController : ControllerBase
 
     [HttpPost]
     [Authorize]
+    [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
     public async Task<IActionResult> Add(CreateProductLikesDto dto)
     {
         var result = await _ps.LikeOrDisslikeProject(dto);
@@ -29,6 +31,7 @@ public class ProductLikesController : ControllerBase
 
     [HttpDelete]
     [Authorize]
+    [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
     public async Task<IActionResult> Delete(string id)
     {
         var result = await _ps.DeleteLikeOrDisslikeProject(id);
@@ -36,4 +39,19 @@ public class ProductLikesController : ControllerBase
             return StatusCode(result.StatusCode, result);
         return Ok(result);
     }
+
+    [HttpGet("by-businessId")]
+    [Authorize]
+    [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ByBusinessId(string businessId)
+    {
+        var result = await _ps.LikeOrDisslikeByBusinessId(businessId);
+        if (!result.IsSuccess)
+            return StatusCode(result.StatusCode, result);
+        return Ok(result);
+    }
+
+
+
+    
 }

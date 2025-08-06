@@ -14,10 +14,10 @@ public class AppDbContext : DbContext
     public DbSet<BusinessUsers> BusinessUsers => Set<BusinessUsers>();
     public DbSet<Categories> Categories => Set<Categories>();
     public DbSet<Products> Products => Set<Products>();
-    public ICollection<ProductContents> ProductContents { get; set; } = new List<ProductContents>();
-    public ICollection<ProductVariants> ProductVariants { get; set; } = new List<ProductVariants>();
-    public ICollection<ProductLikes> ProductLikes { get; set; } = new List<ProductLikes>();
-    public ICollection<ProductOptions> ProductOptions { get; set; } = new List<ProductOptions>();
+    public DbSet<ProductContents> ProductContents => Set<ProductContents>();
+    public DbSet<ProductVariants> ProductVariants => Set<ProductVariants>();
+    public DbSet<ProductLikes> ProductLikes => Set<ProductLikes>();
+    public DbSet<ProductOptions> ProductOptions => Set<ProductOptions>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

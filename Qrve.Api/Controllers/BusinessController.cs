@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Qrve.Application.DTOs.BusinessContainer.Business;
+using Qrve.Application.DTOs.UserContainer.Auth;
 using Qrve.Application.Interfaces.Services.BusinessContainer.Business;
+using Qrve.Application.Wrappers;
 using Qrve.Domain.Enums.Businesses;
 
 namespace Qrve.Api.Controllers;
@@ -20,6 +22,7 @@ public class BusinessController : ControllerBase
 
     [HttpGet("all")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<List<BusinessResponseDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAllBusiness()
     {
         var result = await _bs.GetAllBusiness();
@@ -30,6 +33,7 @@ public class BusinessController : ControllerBase
 
     [HttpGet("{id}")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<BusinessResponseDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetBusiness(string id)
     {
         var result = await _bs.GetBusiness(id);
@@ -40,6 +44,7 @@ public class BusinessController : ControllerBase
 
     [HttpPost("create")]
     [Authorize]
+    [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
     public async Task<IActionResult> CreateBusiness(CreateBusinessDto dto)
     {
         var result = await _bs.CreateBusiness(dto);
@@ -50,6 +55,7 @@ public class BusinessController : ControllerBase
 
     [HttpPatch("update")]
     [Authorize]
+    [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdateBusiness(UpdateBusinessDto dto)
     {
         var result = await _bs.UpdateBusiness(dto);
@@ -60,6 +66,7 @@ public class BusinessController : ControllerBase
 
     [HttpDelete("{id}")]
     [Authorize]
+    [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
     public async Task<IActionResult> DeleteBusiness(string id)
     {
         var result = await _bs.DeleteBusiness(id);
@@ -70,6 +77,7 @@ public class BusinessController : ControllerBase
 
     [HttpGet("by-slug")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<BusinessResponseDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetBusinessBySlug([FromQuery] string slug)
     {
         var result = await _bs.GetBySlug(slug);
@@ -80,6 +88,7 @@ public class BusinessController : ControllerBase
 
     [HttpGet("by-type")]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(Response<List<BusinessResponseDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetBusinessByType([FromQuery] BusinessType type)
     {
         var result = await _bs.GetByType(type);

@@ -16,4 +16,6 @@ public interface IUserService
 
     Task<Response<List<ProfileDto>>> GetAllUsersAsync();
     Task<Response<ProfileDto>> GetUserByIdAsync(string Id);
+    Task<Response<TokenResponseDto>> RefreshTokenAsync(RefreshTokenDto dto);
+    Task<Response<ProfileDto>> GetByEmail(string email);
 }
